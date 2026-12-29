@@ -1,38 +1,38 @@
-# DIABLO Text-to-Video API — Vercel
+# Free Fire Player Info API — Vercel
 
-## Deploy
+## Vercel deployment
 
-1. Upload this folder to a GitHub repository.
-2. In Vercel, choose **Add New → Project** and import the repository.
-3. Keep the project root as the repository root; no build command or output directory is required.
-4. Add the environment variables below in **Project → Settings → Environment Variables**.
-5. Deploy.
+This repository uses FastAPI. The Vercel entrypoint is `api/index.py`, which imports the ASGI application from `main.py`.
 
-The PHP function uses the community-maintained `vercel-php@0.9.0` runtime. It is not an official Vercel runtime.
+1. Import `https://github.com/hasib-diablo/info_ff` in Vercel.
+2. Keep the project root at the repository root.
+3. Use the default Python install/build settings; `requirements.txt` installs the dependencies.
+4. Deploy.
 
-## Environment variables
+## Endpoints
 
-Set these from your valid upstream configuration:
+- `GET /` — API information and usage examples
+- `GET /health` — health check
+- `GET /info?uid=PLAYER_UID` — player information
+- `GET /info/PLAYER_UID` — path-based player information
+- `POST /info` — JSON body: `{\"uid\":\"PLAYER_UID\"}`
+- `/docs` — interactive API documentation
 
-- `UPSTREAM_AUTHORIZATION` — authorization header value (without `authorization:`).
-- `UPSTREAM_SIGN` — sign header value.
-- `UPSTREAM_PT` — optional `pt` header value.
-- `UPSTREAM_DEVICE_ID` — optional device ID; defaults to the value in the original script.
-- `VIDEO_PROXY_BASE` — optional proxy endpoint base; defaults to `https://text-to-video-mj.vercel.app/video` (the API appends `?url=`).
+Example: `https://YOUR-PROJECT.vercel.app/info?uid=15966000000`
 
-Do not commit upstream credentials to GitHub. The values embedded in the original PHP source have intentionally been moved to environment variables.
+## Runtime configuration
 
-## Endpoint
+The API reads these optional environment variables:
 
-- `GET /?text=your%20prompt`
-- `GET /api/index.php?text=your%20prompt`
+- `GUEST_UID`
+- `GUEST_PASSWORD`
+- `RELEASE_VERSION`
+- `DEFAULT_SERVER`
+- `TOKEN_TTL_SECONDS`
+- `UID_CACHE_TTL`
 
-Example:
+Set secrets in Vercel Project Settings → Environment Variables. Do not publish account credentials in source control. The upstream game/authentication services must be reachable and compatible for live lookups to succeed.
 
-`https://YOUR-PROJECT.vercel.app/?text=cinematic%20anime%20boy`
+## Important
 
-## Notes
-
-- Requires upstream service credentials that are valid at deployment time.
-- Video generation is synchronous and may time out if the upstream service takes too long. Vercel execution limits still apply.
-- The API returns JSON and allows cross-origin browser requests.
+Vercel Functions are stateless and have execution limits. In-memory token and response caches are temporary and may reset between invocations. This deployment does not guarantee persistent cache state or unlimited request duration.
