@@ -1,38 +1,46 @@
-# Free Fire Player Info API — Vercel
+# DIABLO Text-to-Video API
 
-## Vercel deployment
+PHP API for generating a video from a text prompt.
 
-This repository uses FastAPI. The Vercel entrypoint is `api/index.py`, which imports the ASGI application from `main.py`.
+**Developer:** DIABLO  
+**Telegram:** https://t.me/diablo_apis
 
-1. Import `https://github.com/hasib-diablo/info_ff` in Vercel.
-2. Keep the project root at the repository root.
-3. Use the default Python install/build settings; `requirements.txt` installs the dependencies.
+## Deploy to Vercel
+
+1. Import this repository into Vercel.
+2. Set the Root Directory to the repository root.
+3. Add the required environment variables below in Project Settings → Environment Variables.
 4. Deploy.
 
-## Endpoints
+The Vercel PHP runtime is configured in `vercel.json`; the function entrypoint is `api/index.php`.
 
-- `GET /` — API information and usage examples
-- `GET /health` — health check
-- `GET /info?uid=PLAYER_UID` — player information
-- `GET /info/PLAYER_UID` — path-based player information
-- `POST /info` — JSON body: `{\"uid\":\"PLAYER_UID\"}`
-- `/docs` — interactive API documentation
+## Required environment variables
 
-Example: `https://YOUR-PROJECT.vercel.app/info?uid=15966000000`
+- `UPSTREAM_AUTHORIZATION` — upstream authorization header value.
+- `UPSTREAM_SIGN` — upstream signature value.
 
-## Runtime configuration
+Optional:
+- `UPSTREAM_PT` — upstream `pt` header value.
+- `UPSTREAM_DEVICE_ID` — device identifier.
+- `VIDEO_PROXY_BASE` — video proxy endpoint (defaults to `https://text-to-video-mj.vercel.app/video`).
 
-The API reads these optional environment variables:
+Keep upstream credentials in Vercel Environment Variables; do not commit them to GitHub.
 
-- `GUEST_UID`
-- `GUEST_PASSWORD`
-- `RELEASE_VERSION`
-- `DEFAULT_SERVER`
-- `TOKEN_TTL_SECONDS`
-- `UID_CACHE_TTL`
+## Usage
 
-Set secrets in Vercel Project Settings → Environment Variables. Do not publish account credentials in source control. The upstream game/authentication services must be reachable and compatible for live lookups to succeed.
+- `GET /` — returns API information and a usage example.
+- `GET /?text=dog%20in%20a%20home` — generate a video.
+- `GET /api/index.php?text=dog%20in%20a%20home` — direct function route.
 
-## Important
+Example:
+```text
+https://YOUR-PROJECT.vercel.app/?text=dog%20in%20a%20home
+```
 
-Vercel Functions are stateless and have execution limits. In-memory token and response caches are temporary and may reset between invocations. This deployment does not guarantee persistent cache state or unlimited request duration.
+The JSON response includes the prompt, detected style, duration, original video URL, and proxy URL.
+
+## Notes
+
+- Generation depends on valid upstream credentials and upstream service availability.
+- Polling is bounded to fit the configured 60-second Vercel function duration.
+- PHP cURL must be available in the runtime.
