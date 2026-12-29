@@ -1,1 +1,3 @@
-from wsgi import app
+from main import app
+
+# Vercel ASGI entrypoint
