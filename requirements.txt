@@ -4,3 +4,7 @@ PyJWT
 urllib3
 pycryptodome
 protobuf
+fastapi
+httpx
+uvicorn
+pydantic
